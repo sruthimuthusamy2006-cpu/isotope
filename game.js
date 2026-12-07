@@ -21,7 +21,13 @@
   const W = canvas.width;
   const H = canvas.height;
   const FLOOR = 454;
-  const MAX_LEVEL = 3;
+  const LEVELS = [
+    { name: "NEON LAB", target: 8, hazards: 3, hazardSpeed: 1.00, crystals: 1, top: "#102a45", bottom: "#091426", accent: "#62e8db" },
+    { name: "CRYO VAULT", target: 9, hazards: 4, hazardSpeed: 1.18, crystals: 2, top: "#182b52", bottom: "#0a142c", accent: "#83cfff" },
+    { name: "SOLAR REACTOR", target: 10, hazards: 5, hazardSpeed: 1.34, crystals: 3, top: "#3b2448", bottom: "#160f2b", accent: "#ffad70" },
+    { name: "QUANTUM CORE", target: 12, hazards: 6, hazardSpeed: 1.52, crystals: 4, top: "#39204d", bottom: "#130d2b", accent: "#ff82bd" }
+  ];
+  const MAX_LEVEL = LEVELS.length;
   const keys = new Set();
 
   let player, orbs, crystals, hazards, particles, score, energy, lives, level, target;
@@ -74,7 +80,8 @@
   }
 
   function buildLevel() {
-    target = 8 + (level - 1) * 2;
+    const config = LEVELS[level - 1];
+    target = config.target;
     energy = 0;
     orbs = [];
     crystals = [];
@@ -84,18 +91,18 @@
     for (let i = 0; i < 5; i++) {
       spawnOrb(220 + i * 150, 300 - (i % 2) * 65);
     }
-    for (let i = 0; i < level; i++) {
-      crystals.push({ x: 300 + i * 230, y: 205 + (i % 2) * 45, r: 12, phase: i * 2.1, taken: false });
+    for (let i = 0; i < config.crystals; i++) {
+      const x = 270 + i * (560 / Math.max(1, config.crystals - 1));
+      crystals.push({ x, y: 205 + (i % 2) * 55, r: 12, phase: i * 2.1, taken: false });
     }
-    const hazardCount = 2 + level;
-    for (let i = 0; i < hazardCount; i++) {
+    for (let i = 0; i < config.hazards; i++) {
       hazards.push({
-        x: 300 + i * (500 / hazardCount),
+        x: 250 + i * (590 / Math.max(1, config.hazards - 1)),
         y: FLOOR - 20,
         w: 35,
         h: 20,
         phase: i * 1.7,
-        speed: 1.1 + level * 0.2 + i * 0.08
+        speed: config.hazardSpeed + i * 0.07
       });
     }
     updateHud();
@@ -155,20 +162,24 @@
   }
 
   function finishLevel() {
+    score += 500;
+    updateHud();
     playTone(660, 0.16, "triangle");
     setTimeout(() => playTone(880, 0.2, "triangle"), 120);
     if (level >= MAX_LEVEL) {
       state = "won";
       pauseButton.disabled = true;
       saveBestScore();
-      showOverlay("ALL ZONES CLEARED", "You're an isotope expert!",
-        "Final score: " + score + " · Best score: " + bestScore + ". You completed all three chambers!",
+      showOverlay("ALL FOUR ZONES CLEARED", "Research complete!",
+        "Final score: " + score + " · Best score: " + bestScore + ". You mastered all four research zones!",
         "Play again");
     } else {
       state = "levelup";
       pauseButton.disabled = true;
-      showOverlay("ZONE " + String(level).padStart(2, "0") + " COMPLETE",
-        "Ready for the next zone?", "Your score and remaining lives carry forward. Bonus crystals are worth 250 points.", "Next level");
+      showOverlay(LEVELS[level - 1].name + " COMPLETE",
+        "Zone " + (level + 1) + " is ready",
+        "Zone clear bonus: 500 points. Your score and remaining lives carry forward. Next zone: " + LEVELS[level].name + ".",
+        "Enter next zone");
     }
   }
 
@@ -297,9 +308,10 @@
   }
 
   function drawBackground() {
+    const config = LEVELS[level - 1];
     const gradient = ctx.createLinearGradient(0, 0, 0, H);
-    gradient.addColorStop(0, level === 1 ? "#111d3a" : level === 2 ? "#201a43" : "#351b3c");
-    gradient.addColorStop(1, "#0b1428");
+    gradient.addColorStop(0, config.top);
+    gradient.addColorStop(1, config.bottom);
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = "#8195c012";
@@ -318,7 +330,7 @@
     }
     ctx.fillStyle = "#1a3150";
     ctx.fillRect(0, FLOOR, W, H - FLOOR);
-    ctx.fillStyle = level === 1 ? "#62e8db" : level === 2 ? "#a18bff" : "#ff8db1";
+    ctx.fillStyle = config.accent;
     ctx.fillRect(0, FLOOR, W, 3);
     ctx.fillStyle = "#345071";
     for (let x = 0; x < W; x += 36) ctx.fillRect(x + 8, FLOOR + 18, 15, 2);
@@ -408,9 +420,9 @@
     drawBackground();
     ctx.fillStyle = "#7d91b9";
     ctx.font = "11px monospace";
-    ctx.fillText("ISOTOPE CHAMBER  /  ZONE 0" + level, 22, 28);
-    ctx.fillStyle = "#5d7198";
-    ctx.fillText("TARGET: " + target + " ENERGY UNITS", W - 230, 28);
+    ctx.fillText("ISOTOPE PANTOGRAPH  /  " + LEVELS[level - 1].name, 22, 28);
+    ctx.fillStyle = "#9aabc9";
+    ctx.fillText("ENERGY " + energy + " / " + target, W - 165, 28);
     orbs.forEach(drawOrb);
     crystals.forEach(drawCrystal);
     hazards.forEach(drawHazard);
@@ -463,7 +475,7 @@
     newGame();
     state = "ready";
     pauseButton.disabled = true;
-    showOverlay("FRESH START", "Enter the chamber", "Collect isotope orbs and bonus crystals across three increasingly challenging zones.", "Start mission");
+    showOverlay("FRESH START", "Enter the chamber", "Collect isotope orbs and bonus crystals across four unique research zones.", "Start mission");
   });
   soundButton.addEventListener("click", () => {
     soundOn = !soundOn;
@@ -475,5 +487,5 @@
   newGame();
   updateHud();
   showOverlay("READY, EXPLORER?", "Enter the chamber",
-    "Collect isotope orbs and golden bonus crystals across three increasingly challenging zones.", "Start mission");
+    "Collect isotope orbs and golden bonus crystals across four unique research zones.", "Start mission");
 })();
