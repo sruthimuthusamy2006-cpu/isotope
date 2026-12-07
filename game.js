@@ -7,6 +7,7 @@
   const energyEl = document.getElementById("energy");
   const livesEl = document.getElementById("lives");
   const levelEl = document.getElementById("level");
+  const bestEl = document.getElementById("best-score");
   const overlay = document.getElementById("overlay");
   const overlayEyebrow = document.getElementById("overlay-eyebrow");
   const overlayTitle = document.getElementById("overlay-title");
@@ -15,6 +16,7 @@
   const pauseButton = document.getElementById("pause-button");
   const restartButton = document.getElementById("restart-button");
   const soundButton = document.getElementById("sound-button");
+  const touchButtons = document.querySelectorAll(".touch-button");
 
   const W = canvas.width;
   const H = canvas.height;
@@ -22,12 +24,32 @@
   const MAX_LEVEL = 3;
   const keys = new Set();
 
-  let player, orbs, hazards, particles, score, energy, lives, level, target;
+  let player, orbs, crystals, hazards, particles, score, energy, lives, level, target;
   let state = "ready";
   let lastTime = 0;
-  let elapsed = 0;
   let soundOn = true;
   let audioContext = null;
+  let bestScore = loadBestScore();
+
+  function loadBestScore() {
+    try {
+      return Number(localStorage.getItem("isotopePantographBest") || 0);
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function saveBestScore() {
+    if (score > bestScore) {
+      bestScore = score;
+      try {
+        localStorage.setItem("isotopePantographBest", String(bestScore));
+      } catch (_) {
+        // The game still works if browser storage is unavailable.
+      }
+    }
+    bestEl.textContent = String(bestScore).padStart(4, "0");
+  }
 
   function playTone(frequency, duration = 0.1, type = "sine", volume = 0.035) {
     if (!soundOn) return;
@@ -47,7 +69,7 @@
       oscillator.start();
       oscillator.stop(audioContext.currentTime + duration);
     } catch (_) {
-      // Audio is optional; the game remains playable if browser audio is unavailable.
+      // Audio is optional; the game remains playable without it.
     }
   }
 
@@ -55,11 +77,15 @@
     target = 8 + (level - 1) * 2;
     energy = 0;
     orbs = [];
+    crystals = [];
     hazards = [];
     particles = [];
     player = { x: 90, y: FLOOR - 42, w: 30, h: 42, vx: 0, vy: 0, onGround: true, invulnerable: 0, walk: 0 };
     for (let i = 0; i < 5; i++) {
       spawnOrb(220 + i * 150, 300 - (i % 2) * 65);
+    }
+    for (let i = 0; i < level; i++) {
+      crystals.push({ x: 300 + i * 230, y: 205 + (i % 2) * 45, r: 12, phase: i * 2.1, taken: false });
     }
     const hazardCount = 2 + level;
     for (let i = 0; i < hazardCount; i++) {
@@ -80,7 +106,6 @@
     score = 0;
     lives = 3;
     level = 1;
-    elapsed = 0;
     buildLevel();
   }
 
@@ -94,6 +119,7 @@
     livesEl.textContent = "♥ ".repeat(lives).trim() || "—";
     livesEl.setAttribute("aria-label", lives + " lives");
     levelEl.textContent = String(level).padStart(2, "0") + " / " + String(MAX_LEVEL).padStart(2, "0");
+    bestEl.textContent = String(bestScore).padStart(4, "0");
   }
 
   function showOverlay(eyebrow, title, message, buttonText) {
@@ -134,34 +160,48 @@
     if (level >= MAX_LEVEL) {
       state = "won";
       pauseButton.disabled = true;
-      showOverlay("ALL ZONES CLEARED", "You're an isotope expert!", "You completed all three chambers and collected " + score + " points.", "Play again");
+      saveBestScore();
+      showOverlay("ALL ZONES CLEARED", "You're an isotope expert!",
+        "Final score: " + score + " · Best score: " + bestScore + ". You completed all three chambers!",
+        "Play again");
     } else {
       state = "levelup";
       pauseButton.disabled = true;
-      showOverlay("ZONE " + String(level).padStart(2, "0") + " COMPLETE", "Ready for the next zone?", "Your score and remaining lives carry forward. The next chamber has more hazards.", "Next level");
+      showOverlay("ZONE " + String(level).padStart(2, "0") + " COMPLETE",
+        "Ready for the next zone?", "Your score and remaining lives carry forward. Bonus crystals are worth 250 points.", "Next level");
     }
   }
 
   function endGame() {
     state = "lost";
     pauseButton.disabled = true;
+    saveBestScore();
     playTone(170, 0.35, "sawtooth", 0.025);
-    showOverlay("MISSION ENDED", "Try another run", "You ran out of lives. Collect the orbs and watch the moving hazards.", "Play again");
+    showOverlay("MISSION ENDED", "Game over",
+      "Final score: " + score + " · Best score: " + bestScore + ". Try again and see how far you can travel!",
+      "Play again");
   }
 
   function loop(now) {
     if (state !== "playing") return;
     const dt = Math.min((now - lastTime) / 16.667, 2);
     lastTime = now;
-    elapsed += dt;
     update(dt);
     draw();
     if (state === "playing") requestAnimationFrame(loop);
   }
 
+  function jump() {
+    if (state === "playing" && player.onGround) {
+      player.vy = -11.5;
+      player.onGround = false;
+      playTone(300, 0.08, "triangle", 0.02);
+    }
+  }
+
   function update(dt) {
-    const move = (keys.has("ArrowRight") || keys.has("d") || keys.has("D") ? 1 : 0) -
-      (keys.has("ArrowLeft") || keys.has("a") || keys.has("A") ? 1 : 0);
+    const move = (keys.has("ArrowRight") || keys.has("d") || keys.has("D") || keys.has("right") ? 1 : 0) -
+      (keys.has("ArrowLeft") || keys.has("a") || keys.has("A") || keys.has("left") ? 1 : 0);
     player.vx = move * (4.1 + level * 0.15);
     player.x = Math.max(12, Math.min(W - player.w - 12, player.x + player.vx * dt));
     if (move !== 0 && player.onGround) player.walk += Math.abs(player.vx) * 0.09 * dt;
@@ -191,6 +231,17 @@
         if (orbs.filter(item => !item.taken).length < 3) {
           spawnOrb(650 + Math.random() * 180, 270 + Math.random() * 100);
         }
+      }
+    }
+
+    for (const crystal of crystals) {
+      crystal.phase += 0.05 * dt;
+      if (!crystal.taken && circleRect(crystal.x, crystal.y + Math.sin(crystal.phase) * 6, crystal.r, player)) {
+        crystal.taken = true;
+        score += 250;
+        burst(crystal.x, crystal.y, "#ffd36a");
+        playTone(880, 0.16, "triangle");
+        updateHud();
       }
     }
 
@@ -251,7 +302,6 @@
     gradient.addColorStop(1, "#0b1428");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, W, H);
-
     ctx.strokeStyle = "#8195c012";
     ctx.lineWidth = 1;
     for (let x = 25; x < W; x += 45) {
@@ -287,6 +337,28 @@
     ctx.strokeStyle = "#62e8db";
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(orb.x, y, orb.r + 4, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  function drawCrystal(crystal) {
+    if (crystal.taken) return;
+    const y = crystal.y + Math.sin(crystal.phase) * 6;
+    ctx.save();
+    ctx.translate(crystal.x, y);
+    ctx.rotate(crystal.phase * 0.35);
+    ctx.shadowColor = "#ffd36a";
+    ctx.shadowBlur = 20;
+    ctx.fillStyle = "#ffd36a";
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const radius = i % 2 === 0 ? 13 : 6;
+      const angle = -Math.PI / 2 + i * Math.PI / 5;
+      const px = Math.cos(angle) * radius;
+      const py = Math.sin(angle) * radius;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   }
 
   function drawPlayer() {
@@ -340,6 +412,7 @@
     ctx.fillStyle = "#5d7198";
     ctx.fillText("TARGET: " + target + " ENERGY UNITS", W - 230, 28);
     orbs.forEach(drawOrb);
+    crystals.forEach(drawCrystal);
     hazards.forEach(drawHazard);
     drawPlayer();
     for (const p of particles) {
@@ -358,16 +431,31 @@
   window.addEventListener("keydown", event => {
     if (["ArrowLeft", "ArrowRight", "ArrowUp", " ", "Spacebar"].includes(event.key)) event.preventDefault();
     keys.add(event.key);
-    if ((event.key === " " || event.key === "ArrowUp" || event.key === "w" || event.key === "W") &&
-        state === "playing" && player.onGround) {
-      player.vy = -11.5;
-      player.onGround = false;
-      playTone(300, 0.08, "triangle", 0.02);
-    }
+    if (event.key === " " || event.key === "ArrowUp" || event.key === "w" || event.key === "W") jump();
     if (event.key === "Escape") togglePause();
   });
   window.addEventListener("keyup", event => keys.delete(event.key));
   window.addEventListener("blur", () => keys.clear());
+
+  touchButtons.forEach(button => {
+    const control = button.dataset.control;
+    const press = event => {
+      event.preventDefault();
+      button.classList.add("pressed");
+      if (control === "jump") jump();
+      else keys.add(control);
+      if (button.setPointerCapture && event.pointerId !== undefined) button.setPointerCapture(event.pointerId);
+    };
+    const release = event => {
+      event.preventDefault();
+      button.classList.remove("pressed");
+      if (control !== "jump") keys.delete(control);
+    };
+    button.addEventListener("pointerdown", press);
+    button.addEventListener("pointerup", release);
+    button.addEventListener("pointercancel", release);
+    button.addEventListener("lostpointercapture", release);
+  });
 
   startButton.addEventListener("click", startGame);
   pauseButton.addEventListener("click", togglePause);
@@ -375,7 +463,7 @@
     newGame();
     state = "ready";
     pauseButton.disabled = true;
-    showOverlay("FRESH START", "Enter the chamber", "Collect the isotope orbs across three increasingly challenging zones.", "Start mission");
+    showOverlay("FRESH START", "Enter the chamber", "Collect isotope orbs and bonus crystals across three increasingly challenging zones.", "Start mission");
   });
   soundButton.addEventListener("click", () => {
     soundOn = !soundOn;
@@ -385,5 +473,7 @@
   });
 
   newGame();
-  showOverlay("READY, EXPLORER?", "Enter the chamber", "Collect the isotope orbs across three increasingly challenging zones.", "Start mission");
+  updateHud();
+  showOverlay("READY, EXPLORER?", "Enter the chamber",
+    "Collect isotope orbs and golden bonus crystals across three increasingly challenging zones.", "Start mission");
 })();
