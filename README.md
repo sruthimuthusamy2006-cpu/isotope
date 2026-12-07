@@ -1,49 +1,65 @@
 # Isotope Pantograph
 
-A small 2D arcade game that runs directly in a modern web browser. Built with plain HTML, CSS, and JavaScript — no frameworks or installation required.
+A polished, four-zone 2D platform adventure built with vanilla HTML, CSS, and JavaScript Canvas. No package installation or build step is required.
 
-## Play
+## Play locally
 
-Open [index.html](index.html) in a browser, or use GitHub Pages to publish the repository as a website.
+1. Download the repository ZIP from GitHub and extract it.
+2. Open the extracted folder.
+3. Double-click `index.html` to launch the game in a modern browser.
+
+You can also serve the folder with a local static web server. The game has no build dependencies.
 
 ## Controls
 
-- **Left / Right arrows** or **A / D** — move
-- **Space** or **Up arrow** — jump
-- **Escape** — pause or resume
-- **Phone / tablet** — use the on-screen left, right, and jump buttons
-- Use the on-screen buttons to start, pause, or restart
+| Action | Keyboard | Touch |
+|---|---|---|
+| Move left | Left arrow / A | Left button |
+| Move right | Right arrow / D | Right button |
+| Jump | Space / Up / W | Jump button |
+| Pause / resume | Escape | Pause button |
 
 ## Objective
 
-Complete four distinct research zones by collecting the required isotope orbs and avoiding moving energy hazards. Each isotope orb adds 100 points. Golden bonus crystals add 250 points. Clearing a zone awards a 500-point bonus. You have three lives, and remaining lives carry between zones. Your best score is saved in your browser.
+Explore each research zone, collect the required isotope cells, gather optional golden bonus crystals, avoid moving security drones, and reach the exit portal. The portal remains locked until the isotope target is met. Each zone has three lives. Completing a zone grants a 500-point bonus and unlocks the next zone.
 
-## The four research zones
+## Research zones
 
-1. **Neon Lab** — introductory zone with slower hazards.
-2. **Cryo Vault** — faster security drones and more collectibles.
-3. **Solar Reactor** — a busier hazard field and extra bonus crystals.
-4. **Quantum Core** — the final challenge with the fastest drones and highest energy target.
+1. **Neon Lab — Beginner:** introductory platform route and slower drones.
+2. **Cryo Vault — Intermediate:** tighter jumps, more patrols, and a higher isotope target.
+3. **Solar Reactor — Advanced:** longer platform route, additional drones, and more bonus crystals.
+4. **Quantum Core — Expert:** final route, fastest patrols, and the largest isotope requirement.
 
-Each zone has its own colour theme, target, hazard count, and difficulty. Lives and score carry forward between zones.
+Each zone has its own palette, platform arrangement, collectible layout, patrol routes, and difficulty settings.
 
-## Project files
+## Features
 
-- `index.html` — page structure and game interface
-- `style.css` — responsive layout and visual design
-- `game.js` — canvas rendering, character animation, keyboard controls, collisions, scoring, sound effects, four-zone progression, touch controls, bonus crystals, and saved high scores
+- Main menu, zone selection, instructions, settings, pause, restart, game-over, zone-complete, and final-victory screens.
+- Platform collision and gravity-based jumping.
+- Four progressively challenging levels with locked/unlocked progression.
+- Isotope collection, bonus crystals, score, lives, and local best-score saving.
+- Keyboard and touch controls.
+- Synthesized sound effects with a sound toggle.
+- Responsive layout and reduced-motion support.
+- No external game engine, package manager, or downloaded assets required.
 
-## Run locally
+## Project structure
 
-No build step is needed. Download or clone the repository and open `index.html`.
+- `index.html` — accessible page structure, HUD, canvas, and touch controls.
+- `style.css` — responsive visual system, menus, buttons, and HUD.
+- `game.js` — level data, physics, collisions, rendering, UI state, progression, persistence, and sound.
+
+## Progress storage
+
+Best score, unlocked zones, and sound preference are saved in the browser's local storage on the current device. Clearing browser site data resets this local progress.
 
 ## Publish with GitHub Pages
 
-1. Open the repository's **Settings** tab.
-2. Select **Pages** in the sidebar.
-3. Under **Build and deployment**, choose **Deploy from a branch**.
-4. Select the `main` branch and `/ (root)`, then save.
-5. Wait for GitHub Pages to publish the site.
+1. Open the repository **Settings** tab.
+2. Select **Pages**.
+3. Choose **Deploy from a branch**.
+4. Select `main` and `/(root)`, then save.
+5. Wait for the Pages deployment to finish.
 
 ---
-Created with HTML, CSS, and JavaScript.
+Built with HTML, CSS, and JavaScript Canvas.
