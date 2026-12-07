@@ -3,67 +3,74 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10172b">
-  <meta name="description" content="Isotope Pantograph — a small 2D browser arcade game.">
-  <title>Isotope Pantograph</title>
+  <meta name="theme-color" content="#090f20">
+  <meta name="description" content="Isotope Pantograph — explore four hand-crafted 2D research zones in a neon science-fiction platform adventure.">
+  <title>Isotope Pantograph — 2D Platform Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="app">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="Isotope Pantograph home">
+      <a class="brand" href="#" id="home-link" aria-label="Isotope Pantograph home">
         <span class="brand-mark">I</span>
         <span>ISOTOPE <b>PANTOGRAPH</b></span>
       </a>
-      <div class="top-note">2D ARCADE EXPERIMENT</div>
+      <div class="top-actions">
+        <span class="top-note">2D SCI-FI PLATFORM ADVENTURE</span>
+        <button class="icon-button" id="header-sound" type="button" aria-label="Toggle sound" title="Toggle sound">♫</button>
+      </div>
     </header>
 
     <section class="intro">
-      <p class="eyebrow">FIELD STUDY 001</p>
-      <h1>Explore four <span>research zones.</span></h1>
-      <p class="subtitle">Master four distinct research zones, gather isotope energy, and outmanoeuvre increasingly dangerous security drones.</p>
+      <p class="eyebrow">RESEARCH DIVISION // FIELD STUDY 001</p>
+      <h1>Restore the <span>isotope core.</span></h1>
+      <p class="subtitle">Explore four dangerous research zones, recover lost energy cells, and bring the Pantograph facility back online.</p>
     </section>
 
-    <section class="game-shell" aria-label="Game">
-      <div class="hud">
-        <div class="stat"><span class="stat-label">SCORE</span><strong id="score">0000</strong></div>
-        <div class="stat"><span class="stat-label">ENERGY</span><strong id="energy">0 / 12</strong></div>
+    <section class="game-shell" aria-label="Isotope Pantograph game">
+      <div class="hud" id="hud">
+        <div class="stat"><span class="stat-label">SCORE</span><strong id="score">00000</strong></div>
+        <div class="stat"><span class="stat-label">ISOTOPES</span><strong id="energy">0 / 6</strong></div>
         <div class="stat"><span class="stat-label">LIVES</span><strong id="lives" aria-label="3 lives">♥ ♥ ♥</strong></div>
-        <div class="stat"><span class="stat-label">LEVEL</span><strong id="level">01 / 03</strong></div>
-        <div class="stat"><span class="stat-label">BEST</span><strong id="best-score">0000</strong></div>
+        <div class="stat"><span class="stat-label">ZONE</span><strong id="level">01 / 04</strong></div>
+        <div class="stat"><span class="stat-label">BEST</span><strong id="best-score">00000</strong></div>
       </div>
+
       <div class="canvas-wrap">
-        <canvas id="game" width="900" height="520" aria-label="Isotope Pantograph game canvas"></canvas>
-        <div class="overlay" id="overlay">
-          <div class="overlay-card">
-            <p class="eyebrow" id="overlay-eyebrow">READY, EXPLORER?</p>
-            <h2 id="overlay-title">Enter the chamber</h2>
-            <p id="overlay-message">Explore four unique zones, collect isotope energy, and avoid the security drones.</p>
-            <button id="start-button" class="primary-button">Start mission <span>→</span></button>
-          </div>
+        <canvas id="game" width="960" height="540" aria-label="Platform game. Move with arrow keys or A and D, jump with Space."></canvas>
+        <div class="screen-layer" id="screen-layer">
+          <section class="screen-card" id="screen-card" aria-live="polite"></section>
         </div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
       </div>
-      <div class="touch-controls" aria-label="Touch controls">
-        <button class="touch-button" data-control="left" aria-label="Move left">←</button>
-        <button class="touch-button" data-control="right" aria-label="Move right">→</button>
-        <button class="touch-button jump-button" data-control="jump" aria-label="Jump">JUMP</button>
+
+      <div class="touch-controls" aria-label="Touch game controls">
+        <div class="touch-group">
+          <button class="touch-button" data-control="left" type="button" aria-label="Move left">←</button>
+          <button class="touch-button" data-control="right" type="button" aria-label="Move right">→</button>
+        </div>
+        <button class="touch-button jump-button" data-control="jump" type="button" aria-label="Jump">JUMP</button>
       </div>
+
       <footer class="game-footer">
-        <div class="controls"><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> move <span class="control-gap"></span><kbd>SPACE</kbd> jump</div>
+        <div class="controls"><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> move <span class="control-gap"></span><kbd>SPACE</kbd> jump <span class="control-gap"></span><kbd>ESC</kbd> pause</div>
         <div class="footer-actions">
-          <button id="pause-button" class="quiet-button" disabled>Pause</button>
-          <button id="sound-button" class="quiet-button" aria-pressed="true">Sound: On</button>
-          <button id="restart-button" class="quiet-button">Restart</button>
+          <button id="pause-button" class="quiet-button" type="button" disabled>Pause</button>
+          <button id="restart-button" class="quiet-button" type="button">Restart zone</button>
+          <button id="menu-button" class="quiet-button" type="button">Main menu</button>
         </div>
       </footer>
     </section>
 
-    <section class="how-to">
-      <div><span class="step-number">01</span><h3>Move</h3><p>Use the arrow keys or A and D to move around the chamber.</p></div>
-      <div><span class="step-number">02</span><h3>Collect</h3><p>Touch the bright isotope orbs to increase your score.</p></div>
-      <div><span class="step-number">03</span><h3>Survive</h3><p>Jump over the moving hazards. You have three lives.</p></div>
+    <section class="below-game">
+      <div class="feature"><span class="feature-icon">◇</span><div><h3>Explore</h3><p>Four distinct zones with hand-built platform routes.</p></div></div>
+      <div class="feature"><span class="feature-icon">✦</span><div><h3>Recover</h3><p>Collect isotope cells and bonus crystals to raise your score.</p></div></div>
+      <div class="feature"><span class="feature-icon">⬡</span><div><h3>Escape</h3><p>Avoid security drones and reach the exit portal.</p></div></div>
     </section>
-    <footer class="site-footer">A tiny browser game · Built with HTML, CSS and JavaScript</footer>
+    <footer class="site-footer">ISOTOPE PANTOGRAPH <span>·</span> BUILT WITH HTML, CSS & JAVASCRIPT</footer>
   </main>
   <script src="game.js"></script>
 </body>
