@@ -15,13 +15,13 @@ Open [index.html](index.html) in a browser, or use GitHub Pages to publish the r
 
 ## Objective
 
-Collect 12 glowing isotope orbs while avoiding the moving energy hazards. Each orb adds 100 points. You have three lives.
+Complete three increasingly challenging zones by collecting the required isotope orbs and avoiding moving energy hazards. Each orb adds 100 points. You have three lives, and remaining lives carry between zones.
 
 ## Project files
 
 - `index.html` — page structure and game interface
 - `style.css` — responsive layout and visual design
-- `game.js` — canvas rendering, controls, collisions, scoring, and game states
+- `game.js` — canvas rendering, character animation, keyboard controls, collisions, scoring, sound effects, and three-level progression
 
 ## Run locally
 
