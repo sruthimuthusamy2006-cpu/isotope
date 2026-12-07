@@ -1,0 +1,48 @@
+name: Validate Isotope Pantograph
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: node --check game.js
+      - name: Run project smoke checks
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+
+          const html = fs.readFileSync('index.html', 'utf8');
+          const css = fs.readFileSync('style.css', 'utf8');
+          const js = fs.readFileSync('game.js', 'utf8');
+          const readme = fs.readFileSync('README.md', 'utf8');
+
+          for (const zone of ['NEON LAB', 'CRYO VAULT', 'SOLAR REACTOR', 'QUANTUM CORE']) {
+            assert.ok(js.includes(zone), 'Missing zone configuration: ' + zone);
+          }
+          for (const feature of [
+            'function mainMenu', 'function levelSelect', 'function instructions',
+            'function settings', 'function pauseScreen', 'function gameOverScreen',
+            'function completedScreen', 'function checkExit', 'function restartLevel'
+          ]) {
+            assert.ok(js.includes(feature), 'Missing game feature: ' + feature);
+          }
+          for (const id of ['game', 'screen-layer', 'score', 'energy', 'lives', 'level', 'best-score']) {
+            assert.ok(html.includes('id="' + id + '"'), 'Missing HTML element: ' + id);
+          }
+          assert.ok(css.includes('.touch-controls'), 'Missing touch-control styles');
+          assert.ok(readme.includes('Quantum Core'), 'README does not document the final zone');
+          console.log('Smoke checks passed: four zones, game screens, HUD, touch styles, and documentation.');
+          NODE
