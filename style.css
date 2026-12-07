@@ -70,3 +70,46 @@ kbd { min-width: 22px; padding: 4px 6px; text-align: center; color: #dce8ff; bac
   .how-to { grid-template-columns: 1fr; gap: 15px; padding: 24px 4px; }
   .how-to p { max-width: none; }
 }
+
+
+/* Mobile controls */
+.touch-controls {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px;
+  background: #0e1830;
+  border-top: 1px solid #ffffff12;
+  touch-action: none;
+}
+.touch-button {
+  width: 58px;
+  height: 48px;
+  border: 1px solid #65789d;
+  border-radius: 12px;
+  color: #eaf3ff;
+  background: #263552;
+  font: 700 20px "DM Mono", monospace;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.touch-button:active, .touch-button.pressed {
+  color: #071523;
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+.jump-button {
+  width: 82px;
+  margin-left: 12px;
+  color: #10172b;
+  background: var(--purple);
+  border-color: var(--purple);
+  font-size: 12px;
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .touch-controls { display: flex; }
+  .hud { gap: 10px; }
+  .stat strong { font-size: 14px; }
+}
