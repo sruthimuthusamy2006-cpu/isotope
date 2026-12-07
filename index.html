@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10172b">
+  <meta name="description" content="Isotope Pantograph — a small 2D browser arcade game.">
+  <title>Isotope Pantograph</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Isotope Pantograph home">
+        <span class="brand-mark">I</span>
+        <span>ISOTOPE <b>PANTOGRAPH</b></span>
+      </a>
+      <div class="top-note">2D ARCADE EXPERIMENT</div>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">FIELD STUDY 001</p>
+      <h1>Collect the <span>isotopes.</span></h1>
+      <p class="subtitle">Move through the chamber, gather energy orbs, and stay clear of the drifting hazards.</p>
+    </section>
+
+    <section class="game-shell" aria-label="Game">
+      <div class="hud">
+        <div class="stat"><span class="stat-label">SCORE</span><strong id="score">0000</strong></div>
+        <div class="stat"><span class="stat-label">ENERGY</span><strong id="energy">0 / 12</strong></div>
+        <div class="stat"><span class="stat-label">LIVES</span><strong id="lives" aria-label="3 lives">♥ ♥ ♥</strong></div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="game" width="900" height="520" aria-label="Isotope Pantograph game canvas"></canvas>
+        <div class="overlay" id="overlay">
+          <div class="overlay-card">
+            <p class="eyebrow" id="overlay-eyebrow">READY, EXPLORER?</p>
+            <h2 id="overlay-title">Enter the chamber</h2>
+            <p id="overlay-message">Collect 12 isotope orbs while avoiding the moving energy fields.</p>
+            <button id="start-button" class="primary-button">Start mission <span>→</span></button>
+          </div>
+        </div>
+      </div>
+      <footer class="game-footer">
+        <div class="controls"><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> move <span class="control-gap"></span><kbd>SPACE</kbd> jump</div>
+        <div class="footer-actions">
+          <button id="pause-button" class="quiet-button" disabled>Pause</button>
+          <button id="restart-button" class="quiet-button">Restart</button>
+        </div>
+      </footer>
+    </section>
+
+    <section class="how-to">
+      <div><span class="step-number">01</span><h3>Move</h3><p>Use the arrow keys or A and D to move around the chamber.</p></div>
+      <div><span class="step-number">02</span><h3>Collect</h3><p>Touch the bright isotope orbs to increase your score.</p></div>
+      <div><span class="step-number">03</span><h3>Survive</h3><p>Jump over the moving hazards. You have three lives.</p></div>
+    </section>
+    <footer class="site-footer">A tiny browser game · Built with HTML, CSS and JavaScript</footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
