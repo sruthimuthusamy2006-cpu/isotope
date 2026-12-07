@@ -29,6 +29,7 @@
         <div class="stat"><span class="stat-label">SCORE</span><strong id="score">0000</strong></div>
         <div class="stat"><span class="stat-label">ENERGY</span><strong id="energy">0 / 12</strong></div>
         <div class="stat"><span class="stat-label">LIVES</span><strong id="lives" aria-label="3 lives">♥ ♥ ♥</strong></div>
+        <div class="stat"><span class="stat-label">LEVEL</span><strong id="level">01 / 03</strong></div>
       </div>
       <div class="canvas-wrap">
         <canvas id="game" width="900" height="520" aria-label="Isotope Pantograph game canvas"></canvas>
@@ -45,6 +46,7 @@
         <div class="controls"><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> move <span class="control-gap"></span><kbd>SPACE</kbd> jump</div>
         <div class="footer-actions">
           <button id="pause-button" class="quiet-button" disabled>Pause</button>
+          <button id="sound-button" class="quiet-button" aria-pressed="true">Sound: On</button>
           <button id="restart-button" class="quiet-button">Restart</button>
         </div>
       </footer>
