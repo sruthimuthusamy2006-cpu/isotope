@@ -186,7 +186,7 @@
     const final = levelIndex === LEVELS.length - 1;
     showScreen('<p class="eyebrow">' + (final ? "FACILITY RESTORED" : "ZONE COMPLETE") + '</p><h2>' + (final ? "You saved the Pantograph!" : LEVELS[levelIndex].name + " secured") + '</h2>' +
       '<p class="screen-copy">' + (final ? "All four research zones are complete. The quantum core is stable!" : "Zone clear bonus: 500 points. The next research zone is now unlocked.") + '<br>Score: ' + score + ' · Best: ' + best + '</p>' +
-      '<div class="button-row">' + (final ? button("Play again","retry",true) : button("Continue to next zone →","next",true)) + button("Zone select","select") + '</div>' +
+      '<div class="button-row">' + (final ? button("Play again","start",true) : button("Continue to next zone →","next",true)) + button("Zone select","select") + '</div>' +
       '<div class="button-row">' + button("Main menu","menu") + '</div>');
   }
 
@@ -208,7 +208,7 @@
   }
   function startMission() {
     score = 0;
-    const startAt = Math.max(0, Math.min(unlocked-1, levelIndex));
+    const startAt = 0;
     loadLevel(startAt,true);
     setState("playing"); hideScreen();
     if (startAt === 0) toast("Collect six isotope cells, then find the exit portal.");
