@@ -11,17 +11,18 @@ Open [index.html](index.html) in a browser, or use GitHub Pages to publish the r
 - **Left / Right arrows** or **A / D** — move
 - **Space** or **Up arrow** — jump
 - **Escape** — pause or resume
+- **Phone / tablet** — use the on-screen left, right, and jump buttons
 - Use the on-screen buttons to start, pause, or restart
 
 ## Objective
 
-Complete three increasingly challenging zones by collecting the required isotope orbs and avoiding moving energy hazards. Each orb adds 100 points. You have three lives, and remaining lives carry between zones.
+Complete three increasingly challenging zones by collecting the required isotope orbs and avoiding moving energy hazards. Each isotope orb adds 100 points. Golden bonus crystals add 250 points. You have three lives, and remaining lives carry between zones. Your best score is saved in your browser.
 
 ## Project files
 
 - `index.html` — page structure and game interface
 - `style.css` — responsive layout and visual design
-- `game.js` — canvas rendering, character animation, keyboard controls, collisions, scoring, sound effects, and three-level progression
+- `game.js` — canvas rendering, character animation, keyboard controls, collisions, scoring, sound effects, three-level progression, touch controls, bonus crystals, and saved high scores
 
 ## Run locally
 
