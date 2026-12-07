@@ -21,7 +21,7 @@
     <section class="intro">
       <p class="eyebrow">FIELD STUDY 001</p>
       <h1>Collect the <span>isotopes.</span></h1>
-      <p class="subtitle">Move through the chamber, gather energy orbs, and stay clear of the drifting hazards.</p>
+      <p class="subtitle">Explore three chambers, collect isotope orbs and bonus crystals, and avoid the drifting hazards.</p>
     </section>
 
     <section class="game-shell" aria-label="Game">
@@ -30,6 +30,7 @@
         <div class="stat"><span class="stat-label">ENERGY</span><strong id="energy">0 / 12</strong></div>
         <div class="stat"><span class="stat-label">LIVES</span><strong id="lives" aria-label="3 lives">♥ ♥ ♥</strong></div>
         <div class="stat"><span class="stat-label">LEVEL</span><strong id="level">01 / 03</strong></div>
+        <div class="stat"><span class="stat-label">BEST</span><strong id="best-score">0000</strong></div>
       </div>
       <div class="canvas-wrap">
         <canvas id="game" width="900" height="520" aria-label="Isotope Pantograph game canvas"></canvas>
@@ -41,6 +42,11 @@
             <button id="start-button" class="primary-button">Start mission <span>→</span></button>
           </div>
         </div>
+      </div>
+      <div class="touch-controls" aria-label="Touch controls">
+        <button class="touch-button" data-control="left" aria-label="Move left">←</button>
+        <button class="touch-button" data-control="right" aria-label="Move right">→</button>
+        <button class="touch-button jump-button" data-control="jump" aria-label="Jump">JUMP</button>
       </div>
       <footer class="game-footer">
         <div class="controls"><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> move <span class="control-gap"></span><kbd>SPACE</kbd> jump</div>
